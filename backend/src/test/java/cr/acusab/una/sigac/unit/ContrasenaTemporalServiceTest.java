@@ -75,6 +75,17 @@ class ContrasenaTemporalServiceTest {
     }
 
     @Test
+    void asignarSinCorreo_generaUnaContrasenaFacilDeDictar() {
+        for (int i = 0; i < 200; i++) {
+            String contrasena = service.asignarSinCorreo(usuario());
+            // Palabra con mayúscula inicial + guion + 4 números, p. ej. «Guitarra-4827»
+            assertTrue(contrasena.matches("^[A-Z][a-z]{6,10}-[2-9]{4}$"), contrasena);
+            assertTrue(contrasena.length() >= 12 && contrasena.length() <= 16, contrasena);
+            assertTrue(contrasena.matches(PoliticaContrasena.REGEX), contrasena);
+        }
+    }
+
+    @Test
     void asignarSinCorreo_cumpleLaPoliticaYDejaLaCuentaPendienteDeCambio() {
         Usuario usuario = usuario();
         usuario.setRequiereCambioContrasena(false);

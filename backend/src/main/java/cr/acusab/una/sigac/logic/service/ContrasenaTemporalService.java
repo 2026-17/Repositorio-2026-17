@@ -31,6 +31,15 @@ public class ContrasenaTemporalService {
     private static final String ESPECIALES = "!#$%*+-=?@";
     private static final String TODOS = MAYUSCULAS + MINUSCULAS + NUMEROS + ESPECIALES;
 
+    // Para la contraseña que Administración dicta en persona: palabra + guion + 4 números
+    // (todas de 7 a 11 letras, sin tildes, para quedar entre 12 y 16 caracteres)
+    private static final String[] PALABRAS = {
+            "Guitarra", "Trompeta", "Clarinete", "Marimba", "Violonchelo", "Saxofon", "Contrabajo",
+            "Percusion", "Acordeon", "Mandolina", "Trombon", "Armonia", "Melodia", "Sinfonia",
+            "Partitura", "Orquesta", "Concierto", "Pentagrama", "Metronomo", "Corchea", "Semifusa",
+            "Andante", "Allegro", "Crescendo", "Sostenido"
+    };
+
     private final SecureRandom random = new SecureRandom();
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
@@ -55,7 +64,7 @@ public class ContrasenaTemporalService {
      * registra en logs, bitácora ni excepciones.
      */
     public String asignarSinCorreo(Usuario usuario) {
-        String contrasena = generar();
+        String contrasena = generarFacilDeDictar();
         usuario.setHashContrasena(passwordEncoder.encode(contrasena));
         usuario.setRequiereCambioContrasena(true);
         usuario.setIntentosFallidos((short) 0);
@@ -110,6 +119,17 @@ public class ContrasenaTemporalService {
 
         StringBuilder contrasena = new StringBuilder(LONGITUD);
         caracteres.forEach(contrasena::append);
+        return contrasena.toString();
+    }
+
+    // Ej.: «Guitarra-4827». Cumple PoliticaContrasena (mayúscula, número, especial)
+    // y queda entre 12 y 16 caracteres. Solo para la contraseña que se entrega en persona.
+    String generarFacilDeDictar() {
+        StringBuilder contrasena = new StringBuilder(PALABRAS[random.nextInt(PALABRAS.length)]);
+        contrasena.append('-');
+        for (int i = 0; i < 4; i++) {
+            contrasena.append(aleatorio(NUMEROS));
+        }
         return contrasena.toString();
     }
 
