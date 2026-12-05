@@ -900,10 +900,22 @@ public class MatriculaEstudianteService {
      * matriculado en el período. Vacío si ningún plan del estudiante
      * tiene cursos de instrumento.
      */
+    static final String CODIGO_SIN_INSTRUMENTO = "NINGUNO";
+
+    private static boolean esSinInstrumento(EstudiantesInstrumento asignacion) {
+        return asignacion.getInstrumento() != null
+                && CODIGO_SIN_INSTRUMENTO.equalsIgnoreCase(asignacion.getInstrumento().getCodigo());
+    }
+
     private List<Leccion> calcularLecciones(Long idEstudiante, List<Long> idsPlan, List<Seleccion> yaMatriculados) {
 
+        // «No lleva instrumento» (código NINGUNO) no es un instrumento real: no pide lección
+        // ni profesor (estudiantes de Estimulación, Inclusión, etc.).
         List<EstudiantesInstrumento> vigentes =
-                estudianteInstrumentoRepository.findByIdEstudiante_IdAndFechaFinIsNull(idEstudiante);
+                estudianteInstrumentoRepository.findByIdEstudiante_IdAndFechaFinIsNull(idEstudiante)
+                        .stream()
+                        .filter(asignacion -> !esSinInstrumento(asignacion))
+                        .toList();
 
         if (vigentes.isEmpty()) {
             return List.of();
